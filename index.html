@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Xantha"/>
+<meta name="theme-color" content="#040406"/>
+<title>Xantha</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23040406'/%3E%3Cpolygon points='90,20 150,55 150,125 90,160 30,125 30,55' fill='none' stroke='%23c9a84c' stroke-width='4'/%3E%3Cline x1='50' y1='55' x2='130' y2='125' stroke='%23c9a84c' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='130' y1='55' x2='50' y2='125' stroke='%23c9a84c' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='90' cy='90' r='7' fill='%23f5e898'/%3E%3C/svg%3E"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --ink:#040406;--deep:#07070c;--panel:#0c0c14;--surf:#111119;
+  --bdr:#1c1c2c;--b2:#242438;--muted:#40405a;--soft:#68688a;
+  --w:#ede8e0;--cream:#c8bca8;
+  --g0:#6a4010;--g1:#c9a84c;--g2:#f0d878;
+  --gA:rgba(201,168,76,.12);--gB:rgba(201,168,76,.25);
+  --grn:#8ecf7e;--red:#cf7070;--blu:#6ea0cf;--vio:#9b7ecf;
+  --st:env(safe-area-inset-top,44px);
+  --sb:env(safe-area-inset-bottom,20px);
+}
+html,body{height:100%;overflow:hidden;background:var(--ink);}
+body{font-family:'DM Sans',sans-serif;color:var(--w);overscroll-behavior:none;}
+input,button{font-family:'DM Sans',sans-serif;-webkit-appearance:none;}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=number]{-moz-appearance:textfield;}
+button{cursor:pointer;border:none;background:none;}
+::-webkit-scrollbar{display:none;}
+
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink);max-width:430px;margin:0 auto;}
+#sw{flex:1;overflow:hidden;position:relative;}
+
+.scr{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-top:var(--st);padding-bottom:calc(70px + var(--sb));display:none;}
+.scr.on{display:block;animation:fu .3s ease both;}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.sub{position:absolute;inset:0;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-top:var(--st);padding-bottom:calc(24px + var(--sb));display:none;}
+.sub.on{display:block;animation:si .3s cubic-bezier(.16,1,.3,1) both;}
+@keyframes si{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* NAV */
+#nav{height:calc(56px + var(--sb));padding-bottom:var(--sb);background:rgba(6,6,10,.97);border-top:1px solid var(--bdr);display:flex;align-items:center;flex-shrink:0;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-top:6px;opacity:.28;transition:opacity .2s;}
+.ni.on{opacity:1;}
+.ni.fab{opacity:1;padding-top:0;}
+.ni .ico{font-size:19px;color:var(--w);}
+.ni.on .ico{color:var(--g1);}
+.ni .lbl{font-size:9px;font-weight:600;color:var(--muted);}
+.ni.on .lbl{color:var(--g1);}
+.ndot{width:4px;height:4px;border-radius:50%;background:var(--g1);}
+.fab-c{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#7a4e14,var(--g1),#b08830);display:flex;align-items:center;justify-content:center;color:#1a0c00;font-size:20px;font-weight:700;box-shadow:0 4px 20px rgba(201,168,76,.45);margin-top:-10px;}
+
+/* SHARED */
+.sbar{display:flex;justify-content:space-between;padding:8px 22px 6px;font-size:11px;font-weight:500;color:var(--muted);}
+.gr{height:1px;background:linear-gradient(90deg,transparent,var(--gB),transparent);margin:0 20px 16px;}
+.brow{display:flex;align-items:center;gap:12px;padding:4px 16px 14px;}
+.bbtn{width:34px;height:34px;border-radius:10px;background:var(--surf);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:16px;flex-shrink:0;}
+.btitle{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:500;color:var(--cream);}
+.bsub{font-size:10px;color:var(--muted);margin-top:2px;font-style:italic;font-family:'Cormorant Garamond',serif;}
+
+.btn{display:flex;align-items:center;justify-content:center;border-radius:14px;padding:13px 16px;font-size:11.5px;font-weight:600;letter-spacing:.05em;transition:transform .15s;}
+.btn:active{transform:scale(.95);}
+.bp{background:linear-gradient(135deg,#7a4e14,var(--g1),#b08830);color:#1a0c00;}
+.bg{background:var(--surf);border:1px solid var(--b2);color:var(--soft);}
+.bgo{background:var(--gA);border:1px solid var(--gB);color:var(--g2);}
+.bd{background:rgba(207,112,112,.1);border:1px solid rgba(207,112,112,.25);color:var(--red);}
+.bw{width:100%;}
+.btn[disabled]{opacity:.38;pointer-events:none;}
+
+.tog{width:42px;height:24px;border-radius:12px;background:var(--bdr);position:relative;transition:background .25s;flex-shrink:0;border:none;}
+.tog.on{background:var(--g1);}
+.tog::after{content:'';width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .25s;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.tog.on::after{left:21px;}
+
+.txrow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:15px;background:var(--surf);border:1px solid var(--bdr);margin-bottom:5px;}
+.txrow:active{border-color:rgba(201,168,76,.22);}
+.txico{width:32px;height:32px;border-radius:10px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.txn{font-size:12px;font-weight:500;color:var(--w);}
+.txm{font-size:10px;color:var(--muted);margin-top:1px;}
+.txa{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:500;margin-left:auto;flex-shrink:0;}
+
+.sprog{display:flex;gap:4px;margin:0 16px 16px;}
+.sbar2{flex:1;height:2px;border-radius:2px;background:var(--bdr);transition:background .4s;}
+.sbar2.on{background:var(--g1);}
+
+.fbox{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.fr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+.fr+.fr{border-top:1px solid rgba(28,28,44,.5);}
+.fl{font-size:10.5px;color:var(--muted);}
+.fv{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:500;}
+.fr.tot .fl{color:var(--cream);font-weight:600;font-size:11px;}
+.fr.tot .fv{color:var(--grn);font-size:16px;}
+.fdiv{height:1px;background:var(--bdr);margin:4px 0;}
+
+.xcard{margin:0 14px 14px;border-radius:22px;background:radial-gradient(ellipse 80% 60% at 80% 20%,rgba(201,168,76,.1),transparent 60%),radial-gradient(ellipse 60% 50% at 20% 80%,rgba(201,168,76,.06),transparent 50%),linear-gradient(140deg,#1c1508,#0d0a04 50%,#181208);border:1px solid rgba(201,168,76,.22);padding:20px 20px 18px;height:166px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.025) inset;}
+.xcard::before{content:'';position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.55),transparent);}
+.cnm{font-family:'Cinzel',serif;font-weight:300;font-size:12px;letter-spacing:.3em;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.nk{padding:13px;border-radius:12px;background:var(--surf);border:1px solid var(--bdr);color:var(--w);font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;}
+.nk:active{transform:scale(.93);}
+.nkd{background:rgba(207,112,112,.08);border-color:rgba(207,112,112,.2);color:var(--red);}
+
+#ib{position:fixed;bottom:0;left:0;right:0;z-index:999;background:linear-gradient(135deg,#1a1204,#0d0a04);border-top:1px solid var(--gB);padding:14px 20px calc(14px + var(--sb));display:none;align-items:center;gap:14px;box-shadow:0 -10px 40px rgba(0,0,0,.8);}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="sw">
+
+<!-- HOME -->
+<div class="scr on" id="s-home">
+  <div class="sbar"><span id="clk">9:41</span><span>●●● 🔋</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 14px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg width="20" height="20" viewBox="0 0 96 96" fill="none"><defs><linearGradient id="gl" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6a4010"/><stop offset="50%" stop-color="#f5e898"/><stop offset="100%" stop-color="#6a4010"/></linearGradient><filter id="fl"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="48,4 82,24 82,72 48,92 14,72 14,24" fill="none" stroke="url(#gl)" stroke-width="1.5"/><line x1="24" y1="24" x2="72" y2="72" stroke="url(#gl)" stroke-width="3" stroke-linecap="round" filter="url(#fl)"/><line x1="72" y1="24" x2="24" y2="72" stroke="url(#gl)" stroke-width="3" stroke-linecap="round" filter="url(#fl)"/><circle cx="48" cy="48" r="3" fill="#f5e898"/></svg>
+      <span style="font-family:'Cinzel',serif;font-weight:300;font-size:14px;letter-spacing:.3em;background:linear-gradient(135deg,#c9a84c,#f0d878,#c9a84c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">XANTHA</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button id="plan-badge" onclick="nav('plans')" style="padding:3px 10px;border-radius:20px;background:var(--gA);border:1px solid var(--gB);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.12em;color:var(--g2);">STANDARD</button>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--surf);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative;">🔔<div style="width:6px;height:6px;border-radius:50%;background:var(--g1);border:1.5px solid var(--deep);position:absolute;top:4px;right:4px;"></div></div>
+    </div>
+  </div>
+  <div class="gr"></div>
+  <div style="padding:0 22px 18px;">
+    <div style="font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Total Balance</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:400;line-height:1;display:flex;align-items:flex-start;gap:2px;">
+      <sup style="font-size:20px;color:var(--g1);margin-top:8px;">€</sup><span id="bal">48,320</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
+      <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:var(--gA);border:1px solid var(--gB);font-size:10px;color:var(--g2);">▲ +2.4% this month</div>
+      <button onclick="toggleBal()" id="eyebtn" style="font-size:14px;opacity:.6;">👁</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;padding:0 20px 18px;">
+    <button onclick="nav('send')" class="btn bp" style="flex:1;height:40px;font-size:11px;">↑ Send</button>
+    <button onclick="nav('deposit')" class="btn bg" style="flex:1;height:40px;font-size:11px;">↓ Deposit</button>
+    <button onclick="nav('fx')" class="btn bg" style="flex:1;height:40px;font-size:11px;">⇄ FX</button>
+  </div>
+  <div style="display:flex;gap:8px;padding:0 20px 18px;">
+    <div style="flex:1;border-radius:16px;background:var(--surf);border:1px solid var(--bdr);padding:12px 10px;text-align:center;"><div style="font-size:14px;margin-bottom:4px;">💸</div><div style="font-family:'Cormorant Garamond',serif;font-size:16px;">€8.2k</div><div style="font-size:9px;color:var(--muted);letter-spacing:.08em;">SPENT</div></div>
+    <div style="flex:1;border-radius:16px;background:var(--surf);border:1px solid var(--bdr);padding:12px 10px;text-align:center;"><div style="font-size:14px;margin-bottom:4px;">📥</div><div style="font-family:'Cormorant Garamond',serif;font-size:16px;">€12k</div><div style="font-size:9px;color:var(--muted);letter-spacing:.08em;">INCOME</div></div>
+    <div style="flex:1;border-radius:16px;background:var(--surf);border:1px solid var(--bdr);padding:12px 10px;text-align:center;"><div style="font-size:14px;margin-bottom:4px;">📈</div><div style="font-family:'Cormorant Garamond',serif;font-size:16px;">€3.8k</div><div style="font-size:9px;color:var(--muted);letter-spacing:.08em;">SAVED</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px;"><span style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:500;color:var(--cream);">Recent Activity</span><button onclick="nav('transactions')" style="font-size:11px;color:var(--g1);font-weight:600;">All →</button></div>
+  <div style="padding:0 14px;" id="hometxs"></div>
+  <button onclick="nav('plans')" style="margin:12px 14px 0;width:calc(100% - 28px);border-radius:16px;padding:13px 16px;background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.04));border:1px solid var(--gB);display:flex;justify-content:space-between;align-items:center;text-align:left;">
+    <div><div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;color:var(--g2);margin-bottom:3px;">XANTHA PRIVATE · €24.99/MO</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--cream);">Get your physical metal debit card</div></div>
+    <span style="color:var(--g1);font-size:16px;">→</span>
+  </button>
+</div>
+
+<!-- CARDS -->
+<div class="scr" id="s-cards">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 20px 14px;">
+    <div><div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--cream);">My Card</div><div style="font-size:9px;letter-spacing:.15em;color:var(--muted);margin-top:2px;">PRIVATE ACCOUNT</div></div>
+    <button class="btn bgo" style="padding:6px 14px;font-size:10px;">+ Add</button>
+  </div>
+  <div class="xcard" id="cardvis" onclick="flipCard()">
+    <div id="cfront">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="display:flex;align-items:center;gap:7px;"><svg width="16" height="16" viewBox="0 0 96 96" fill="none"><defs><linearGradient id="gc2" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#c9a84c"/><stop offset="50%" stop-color="#f5e898"/><stop offset="100%" stop-color="#c9a84c"/></linearGradient></defs><polygon points="48,4 82,24 82,72 48,92 14,72 14,24" fill="none" stroke="url(#gc2)" stroke-width="1.5"/><line x1="24" y1="24" x2="72" y2="72" stroke="url(#gc2)" stroke-width="3" stroke-linecap="round"/><line x1="72" y1="24" x2="24" y2="72" stroke="url(#gc2)" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="48" r="2.5" fill="#f5e898"/></svg><span class="cnm">XANTHA</span></div>
+        <span style="font-size:14px;opacity:.4;">)))</span>
+      </div>
+      <div style="font-size:11.5px;letter-spacing:.2em;color:rgba(201,168,76,.45);margin-top:22px;">•••• •••• •••• 9042</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;">
+        <div><div style="font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(201,168,76,.5);">Alexandra Novak</div><div style="font-size:9.5px;color:rgba(201,168,76,.35);margin-top:1px;">Exp 11/29</div></div>
+        <div style="font-family:'Cinzel',serif;font-size:17px;color:rgba(201,168,76,.35);letter-spacing:.08em;">VISA</div>
+      </div>
+    </div>
+    <div id="cback" style="display:none;height:100%;flex-direction:column;justify-content:center;gap:12px;">
+      <div style="height:32px;background:rgba(0,0,0,.7);border-radius:4px;"></div>
+      <div style="background:rgba(255,255,255,.04);border:1px solid var(--gB);border-radius:10px;padding:10px 14px;">
+        <div style="font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px;">CVV</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--g2);letter-spacing:.4em;">•••</div>
+      </div>
+      <div style="font-size:9px;color:var(--muted);text-align:center;">Tap to hide</div>
+    </div>
+  </div>
+  <div style="font-size:9px;color:var(--muted);text-align:center;margin-bottom:14px;letter-spacing:.06em;">TAP CARD TO REVEAL CVV</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 14px;" id="ctrls"></div>
+  <div style="padding:0 14px 14px;">
+    <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:7px;"><span style="color:var(--soft);">Monthly limit</span><span style="color:var(--g2);">€5,500 / €10,000</span></div>
+    <div style="height:3px;border-radius:3px;background:var(--bdr);overflow:hidden;"><div style="height:100%;width:55%;border-radius:3px;background:linear-gradient(90deg,var(--g0),var(--g2));"></div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px;"><span style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:500;color:var(--cream);">Card Activity</span><span style="font-size:11px;color:var(--g1);font-weight:600;">Filter ↓</span></div>
+  <div style="padding:0 14px;" id="cardtxs"></div>
+</div>
+
+<!-- CRYPTO -->
+<div class="scr" id="s-crypto">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div style="padding:2px 22px 12px;"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--cream);">Digital Assets</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-top:2px;">1.5% fee on all trades</div></div>
+  <div class="gr"></div>
+  <div style="margin:0 14px 14px;border-radius:20px;padding:16px;background:radial-gradient(ellipse 80% 60% at 80% 20%,rgba(201,168,76,.08),transparent 60%),linear-gradient(145deg,#1a1204,#0d0a04);border:1px solid var(--gB);position:relative;overflow:hidden;">
+    <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.1),transparent 65%);pointer-events:none;"></div>
+    <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Portfolio Value</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:400;margin-bottom:6px;"><span style="font-size:16px;color:var(--g1);">€</span><span id="cptotal">17,284</span></div>
+    <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:var(--gA);border:1px solid var(--gB);font-size:10px;color:var(--g2);">▲ +€1,240 · 7 days</div>
+    <div style="display:flex;gap:2px;height:3px;border-radius:3px;overflow:hidden;margin-top:12px;margin-bottom:6px;" id="calloc"></div>
+    <div style="display:flex;gap:10px;" id="cleg"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px;"><span style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:500;color:var(--cream);">Holdings</span></div>
+  <div style="padding:0 14px;" id="cplist"></div>
+  <!-- Crypto buy sub -->
+  <div class="sub" id="sub-cbuy">
+    <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="brow"><button class="bbtn" onclick="closeSub('sub-cbuy')">←</button><div><div class="btitle" id="cbtitle">Bitcoin</div><div class="bsub" id="cbprice">1 BTC = €62,450</div></div></div>
+    <div style="display:flex;gap:5px;margin:0 14px 12px;background:var(--surf);border-radius:13px;padding:4px;">
+      <button id="ctabbuy" onclick="setCTab('buy')" style="flex:1;padding:9px;border-radius:10px;background:linear-gradient(135deg,#7a4e14,var(--g1),#b08830);color:#1a0c00;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Buy</button>
+      <button id="ctabsel" onclick="setCTab('sell')" style="flex:1;padding:9px;border-radius:10px;background:transparent;color:var(--soft);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Sell</button>
+    </div>
+    <div style="margin:0 14px 10px;background:var(--surf);border:1px solid var(--bdr);border-radius:15px;padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;" id="cbcurp">€62,450</div>
+        <span style="font-size:11px;font-weight:700;" id="cbchg">▲ 1.8%</span>
+      </div>
+      <svg id="cbspark" viewBox="0 0 200 50" style="width:100%;height:46px;" preserveAspectRatio="none"></svg>
+    </div>
+    <div style="margin:0 14px 10px;background:var(--surf);border:1px solid var(--gB);border-radius:15px;padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:9.5px;color:var(--muted);">Amount (EUR)</span><span style="font-size:9.5px;color:var(--muted);" id="cbcoins">≈ 0</span></div>
+      <input type="number" id="cbamt" placeholder="0.00" oninput="updCB()" style="width:100%;background:none;border:none;outline:none;color:var(--g2);font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:400;"/>
+    </div>
+    <div id="cbfee" style="margin:0 14px 10px;display:none;"></div>
+    <div style="display:flex;gap:6px;margin:0 14px 14px;">
+      <button onclick="document.getElementById('cbamt').value='100';updCB();" class="nk" style="flex:1;padding:8px;font-size:10px;">€100</button>
+      <button onclick="document.getElementById('cbamt').value='250';updCB();" class="nk" style="flex:1;padding:8px;font-size:10px;">€250</button>
+      <button onclick="document.getElementById('cbamt').value='500';updCB();" class="nk" style="flex:1;padding:8px;font-size:10px;">€500</button>
+      <button onclick="document.getElementById('cbamt').value='1000';updCB();" class="nk" style="flex:1;padding:8px;font-size:10px;">€1k</button>
+    </div>
+    <div style="padding:0 14px;"><button id="cbbtn" onclick="confCB()" class="btn bg bw" style="padding:15px;font-size:12px;letter-spacing:.08em;" disabled>SELECT AMOUNT</button></div>
+  </div>
+</div>
+
+<!-- PLANS -->
+<div class="scr" id="s-plans">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div style="padding:2px 22px 12px;"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--cream);">Choose Plan</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-top:2px;" id="plancur">Current: Standard</div></div>
+  <div class="gr"></div>
+  <div style="padding:10px 14px 14px;border-radius:12px;margin:0 14px 14px;background:rgba(207,112,112,.06);border:1px solid rgba(207,112,112,.15);"><b style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:.14em;color:var(--red);">XANTHA FEES</b><br/><span style="font-size:10px;color:var(--soft);">Deposit · Receive 1% &nbsp;·&nbsp; FX 1% &nbsp;·&nbsp; Crypto 1.5%<br/>Higher plans unlock significantly reduced fees.</span></div>
+  <div id="planlist" style="padding:0 14px;"></div>
+  <!-- Card order sub -->
+  <div class="sub" id="sub-cord">
+    <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="brow"><button class="bbtn" onclick="cordBack()">←</button><div><div class="btitle">Order Physical Card</div><div class="bsub" id="cordsteplbl">Step 1 of 3</div></div></div>
+    <div class="sprog" id="cordprog"></div>
+    <div id="cordbody" style="padding:0 16px 20px;"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="scr" id="s-profile">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 16px;gap:10px;">
+    <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--g0),#1a1204);border:2px solid var(--gB);display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(201,168,76,.15);">
+      <svg width="30" height="30" viewBox="0 0 96 96" fill="none"><defs><linearGradient id="gp" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6a4010"/><stop offset="50%" stop-color="#f5e898"/><stop offset="100%" stop-color="#6a4010"/></linearGradient><filter id="fp"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="48,4 82,24 82,72 48,92 14,72 14,24" fill="none" stroke="url(#gp)" stroke-width="1.4" filter="url(#fp)"/><line x1="24" y1="24" x2="72" y2="72" stroke="url(#gp)" stroke-width="2.6" stroke-linecap="round" filter="url(#fp)"/><line x1="72" y1="24" x2="24" y2="72" stroke="url(#gp)" stroke-width="2.6" stroke-linecap="round" filter="url(#fp)"/><circle cx="48" cy="48" r="2.5" fill="#f5e898"/></svg>
+    </div>
+    <div style="text-align:center;"><div style="font-family:'Cinzel',serif;font-weight:400;font-size:13px;letter-spacing:.2em;color:var(--cream);">ALEXANDRA NOVAK</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-top:2px;">alexandra@xantha.bank</div></div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="nav('plans')" id="profplanbdg" style="padding:2px 10px;border-radius:20px;background:var(--gA);border:1px solid var(--gB);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.12em;color:var(--g2);">STANDARD</button>
+      <div id="kycbdg" style="padding:2px 10px;border-radius:20px;background:var(--gA);border:1px solid var(--gB);font-family:'Cinzel',serif;font-size:8px;letter-spacing:.12em;color:var(--g2);">PENDING</div>
+    </div>
+  </div>
+  <div id="kycbanner" style="margin:0 14px 14px;">
+    <button onclick="openKYC()" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:16px;background:var(--gA);border:1px solid var(--gB);text-align:left;">
+      <span style="font-size:24px;">🪪</span>
+      <div style="flex:1;"><div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;color:var(--g2);margin-bottom:2px;">VERIFY IDENTITY</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--muted);">ID card + face · ~2 min</div></div>
+      <span style="color:var(--g1);">→</span>
+    </button>
+  </div>
+  <div style="padding:0 14px;"><div style="border-radius:16px;overflow:hidden;border:1px solid var(--bdr);" id="setlist"></div></div>
+  <!-- KYC sub -->
+  <div class="sub" id="sub-kyc">
+    <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="brow"><button class="bbtn" onclick="kycGoBack()">←</button><div><div class="btitle">Identity Verification</div><div class="bsub" id="kycsteplbl">Step 1 of 4</div></div></div>
+    <div class="sprog" id="kycprog"></div>
+    <div id="kycbody" style="padding:0 16px 20px;"></div>
+  </div>
+</div>
+
+<!-- TRANSACTIONS -->
+<div class="scr" id="s-transactions">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div style="padding:2px 22px 12px;"><div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--cream);">Activity</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-top:2px;">April 2026</div></div>
+  <div class="gr"></div>
+  <div style="display:flex;gap:6px;overflow-x:auto;padding:0 14px 12px;" id="txfilts"></div>
+  <div style="display:flex;gap:8px;padding:0 14px 12px;">
+    <div style="flex:1;border-radius:14px;background:rgba(142,207,126,.06);border:1px solid rgba(142,207,126,.18);padding:10px 12px;text-align:center;"><div style="font-size:12px;margin-bottom:3px;">📥</div><div style="font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--grn);">+€9,000</div><div style="font-size:9px;color:var(--muted);margin-top:1px;">INCOME</div></div>
+    <div style="flex:1;border-radius:14px;background:rgba(207,112,112,.06);border:1px solid rgba(207,112,112,.18);padding:10px 12px;text-align:center;"><div style="font-size:12px;margin-bottom:3px;">💸</div><div style="font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--red);">−€5,570</div><div style="font-size:9px;color:var(--muted);margin-top:1px;">EXPENSES</div></div>
+  </div>
+  <div style="padding:0 14px;" id="txlist"></div>
+</div>
+
+<!-- SEND -->
+<div class="scr" id="s-send">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div style="padding:2px 22px 12px;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:500;color:var(--cream);">Send Money</div>
+  <div class="gr"></div>
+  <div style="padding:0 16px 14px;">
+    <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Recipient</div>
+    <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:4px;" id="contacts"></div>
+  </div>
+  <div id="sendbox" style="margin:0 14px 10px;padding:16px;border-radius:18px;background:var(--surf);border:1px solid var(--bdr);text-align:center;transition:border-color .3s;">
+    <div id="sendtolbl" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:6px;min-height:18px;"></div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:400;letter-spacing:-.5px;" id="senddisp"><span style="font-size:18px;color:var(--g1);">€</span><span id="sendval">0</span></div>
+    <div style="font-size:9.5px;color:var(--muted);margin-top:4px;">Available: €48,320</div>
+  </div>
+  <div id="sendfee" style="margin:0 14px 8px;display:none;"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:0 14px 10px;">
+    <button onclick="np('1')" class="nk">1</button><button onclick="np('2')" class="nk">2</button><button onclick="np('3')" class="nk">3</button>
+    <button onclick="np('4')" class="nk">4</button><button onclick="np('5')" class="nk">5</button><button onclick="np('6')" class="nk">6</button>
+    <button onclick="np('7')" class="nk">7</button><button onclick="np('8')" class="nk">8</button><button onclick="np('9')" class="nk">9</button>
+    <button onclick="np('.')" class="nk">.</button><button onclick="np('0')" class="nk">0</button><button onclick="np('X')" class="nk nkd">⌫</button>
+  </div>
+  <div style="padding:0 14px;"><button id="sendbtn" onclick="doSend()" class="btn bg bw" style="padding:15px;font-size:11px;letter-spacing:.08em;" disabled>SELECT RECIPIENT & AMOUNT</button></div>
+</div>
+
+<!-- DEPOSIT -->
+<div class="scr" id="s-deposit">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div class="brow"><button class="bbtn" onclick="nav('home')">←</button><div><div class="btitle">Deposit Funds</div></div></div>
+  <div class="gr"></div>
+  <div style="padding:0 14px 14px;">
+    <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Method</div>
+    <div style="display:flex;flex-direction:column;gap:6px;" id="depmethods"></div>
+  </div>
+  <div style="margin:0 14px 10px;padding:16px;border-radius:18px;background:var(--surf);border:1px solid var(--gB);text-align:center;">
+    <div style="font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:8px;">Amount to deposit</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+      <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--g1);">€</span>
+      <input type="number" id="depamt" placeholder="0.00" oninput="updDep()" style="background:none;border:none;outline:none;color:var(--w);font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:400;width:160px;text-align:center;"/>
+    </div>
+  </div>
+  <div id="depfee" style="margin:0 14px 10px;display:none;"></div>
+  <div style="padding:0 14px;"><button id="depbtn" onclick="confDep()" class="btn bg bw" style="padding:15px;font-size:11px;letter-spacing:.06em;" disabled>ENTER AMOUNT</button></div>
+</div>
+
+<!-- FX -->
+<div class="scr" id="s-fx">
+  <div class="sbar"><span>9:41</span><span>●●● 🔋</span></div>
+  <div class="brow"><button class="bbtn" onclick="nav('home')">←</button><div><div class="btitle">FX Exchange</div></div></div>
+  <div class="gr"></div>
+  <div style="padding:0 14px 8px;">
+    <div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">From</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="fxfrom"></div>
+    <div style="margin-bottom:12px;padding:14px 16px;border-radius:16px;background:var(--surf);border:1px solid var(--gB);text-align:center;">
+      <div style="font-size:9px;color:var(--muted);margin-bottom:6px;" id="fxfromlbl">You pay (EUR)</div>
+      <input type="number" id="fxamt" placeholder="0.00" oninput="updFX()" style="background:none;border:none;outline:none;color:var(--w);font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:400;width:100%;text-align:center;"/>
+    </div>
+    <div style="font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">To</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="fxto"></div>
+  </div>
+  <div id="fxfee" style="margin:0 14px 12px;display:none;"></div>
+  <div style="padding:0 14px;"><button id="fxbtn" onclick="confFX()" class="btn bg bw" style="padding:15px;font-size:11px;letter-spacing:.06em;" disabled>ENTER AMOUNT</button></div>
+</div>
+
+<!-- SUCCESS -->
+<div class="scr" id="s-success">
+  <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 28px;">
+    <div id="sucico" style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;"></div>
+    <div style="text-align:center;" id="succont"></div>
+    <button onclick="nav('home')" class="btn bp" style="padding:13px 48px;margin-top:8px;">Done</button>
+  </div>
+</div>
+
+</div><!-- end sw -->
+
+<!-- BOTTOM NAV -->
+<div id="nav">
+  <button class="ni on" id="ni-home" onclick="nav('home')"><div class="ico">⌂</div><div class="lbl">Home</div><div class="ndot"></div></button>
+  <button class="ni" id="ni-cards" onclick="nav('cards')"><div class="ico">▣</div><div class="lbl">Cards</div></button>
+  <button class="ni fab" onclick="nav('send')"><div class="fab-c">↑</div></button>
+  <button class="ni" id="ni-crypto" onclick="nav('crypto')"><div class="ico">₿</div><div class="lbl">Crypto</div></button>
+  <button class="ni" id="ni-profile" onclick="nav('profile')"><div class="ico">◯</div><div class="lbl">Profile</div></button>
+</div>
+</div>
+
+<!-- Install Banner -->
+<div id="ib">
+  <span style="font-size:28px;flex-shrink:0;">📲</span>
+  <div style="flex:1;"><b style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:.14em;color:var(--g2);display:block;margin-bottom:3px;">INSTALL XANTHA</b><span style="font-size:11px;color:var(--soft);">Tap <b>Share ↑</b> then <b>"Add to Home Screen"</b></span></div>
+  <button onclick="document.getElementById('ib').style.display='none'" style="color:var(--muted);font-size:20px;padding:4px;">✕</button>
+</div>
+
+<script>
+/* ── DATA ── */
+const TXS=[
+  {id:1,ico:"🍷",name:"Le Bernardin",   cat:"Dining",   date:"Today",     amt:-340,  pos:false},
+  {id:2,ico:"✈️",name:"Lufthansa Biz",  cat:"Travel",   date:"Yesterday", amt:-1240, pos:false},
+  {id:3,ico:"💼",name:"Dividend",       cat:"Income",   date:"Apr 1",     amt:3800,  pos:true },
+  {id:4,ico:"🏨",name:"Four Seasons",   cat:"Hotels",   date:"Apr 7",     amt:-2100, pos:false},
+  {id:5,ico:"🛍️",name:"Hermès Paris",  cat:"Shopping", date:"Apr 5",     amt:-890,  pos:false},
+  {id:6,ico:"📈",name:"Portfolio Gain", cat:"Income",   date:"Apr 2",     amt:5200,  pos:true },
+  {id:7,ico:"🍽️",name:"Nobu Tokyo",    cat:"Dining",   date:"Apr 3",     amt:-580,  pos:false},
+  {id:8,ico:"🚗",name:"Bentley Service",cat:"Transport",date:"Apr 1",     amt:-420,  pos:false},
+];
+const CONTACTS=[
+  {id:1,init:"AN",name:"Alexei N.", color:"#c9a84c"},
+  {id:2,init:"SC",name:"Sophia C.",color:"#6ea0cf"},
+  {id:3,init:"JM",name:"James M.", color:"#8ecf7e"},
+  {id:4,init:"VR",name:"Vera R.",  color:"#9b7ecf"},
+  {id:5,init:"LH",name:"Lena H.",  color:"#cf7070"},
+];
+const CRYPTOS=[
+  {id:"btc",name:"Bitcoin", sym:"BTC",price:62450,chg:+1.8,hold:0.142,color:"#F7931A",spark:[58,60,59,61,62,61,62,64,62,63,62]},
+  {id:"eth",name:"Ethereum",sym:"ETH",price:3120, chg:-0.9,hold:1.85, color:"#627EEA",spark:[32,31,31,30,31,31,30,31,31,30,31]},
+  {id:"sol",name:"Solana",  sym:"SOL",price:142,  chg:+5.2,hold:24.5, color:"#9945FF",spark:[13,14,13,14,14,14,14,15,14,15,14]},
+  {id:"xau",name:"Gold XAU",sym:"XAU",price:2345, chg:+0.4,hold:2.0,  color:"#c9a84c",spark:[23,23,24,23,24,24,23,24,24,24,24]},
+];
+const PLANS=[
+  {id:"standard",name:"Standard",price:0,     color:"#68688a",card:false,badge:null,
+   perks:["Virtual Xantha card","Up to €1,000/mo transfers","Basic FX exchange","Crypto buy/sell","Standard support"],
+   fees:{deposit:"1%",receive:"1%",fx:"1%",crypto:"1.5%"}},
+  {id:"premium", name:"Premium", price:13.99, color:"#c9a84c",card:false,badge:"POPULAR",
+   perks:["Virtual Xantha card","Up to €10,000/mo transfers","Reduced FX (0.5%)","Crypto buy/sell (1%)","Priority support 24/7","Spending analytics","Multi-currency accounts"],
+   fees:{deposit:"0.5%",receive:"0.5%",fx:"0.5%",crypto:"1%"}},
+  {id:"private",  name:"Private",  price:24.99, color:"#f0d878",card:true, badge:"BEST",
+   perks:["Physical Xantha Visa Debit Card","Unlimited transfers","Best FX rates (0.25%)","Crypto buy/sell (0.75%)","Dedicated relationship manager","Airport lounge access","Travel insurance","Concierge service","Premium metal card"],
+   fees:{deposit:"0.25%",receive:"0.25%",fx:"0.25%",crypto:"0.75%"}},
+];
+const FXR={EUR:1,USD:1.08,GBP:0.86,CHF:0.97,JPY:163.4,AED:3.97};
+
+/* ── STATE ── */
+let balVis=true, selContact=null, sendAmt='0', curPlan='standard';
+let kycDoneFlag=false, cardFlipped=false;
+let cardCtrl={freeze:false,online:true,alerts:true,secure:true};
+let selCrypto=null, cTab='buy';
+let fxFrom='EUR', fxTo='USD', txFilt='All';
+/* FIX: renamed kycBack variable to kycBackOk to avoid collision with kycGoBack() function */
+let kycStep=0, kycFrontOk=false, kycBackOk=false, kycFaceOk=false;
+let kycProg=0, kycIv=null;
+let cordStep=0, cordAddr={line1:'',city:'',postcode:'',country:''}, cordDesign='obsidian';
+let depMethod='bank';
+let stog={notifs:true,bio:true,dark:true};
+
+/* ── FORMAT ── */
+const fE=n=>`${n<0?'−':''}€${Math.abs(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const fN=n=>n.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ── CLOCK ── */
+(function tick(){
+  const n=new Date(),t=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+  document.getElementById('clk').textContent=t;
+  setTimeout(tick,30000);
+})();
+
+/* ── NAV (single clean function, no override pattern) ── */
+const NAVMAP={home:'home',cards:'cards',crypto:'crypto',plans:'plans',profile:'profile',
+              send:'home',deposit:'home',fx:'home',transactions:'home',success:'home'};
+const SCRS=['home','cards','crypto','plans','profile','send','deposit','fx','transactions','success'];
+
+function nav(s){
+  // close all subscreens
+  document.querySelectorAll('.sub.on').forEach(e=>e.classList.remove('on'));
+  // switch screens
+  SCRS.forEach(id=>{
+    const e=document.getElementById('s-'+id);
+    if(e) e.classList.toggle('on',id===s);
+  });
+  // nav active
+  ['home','cards','crypto','plans','profile'].forEach(id=>{
+    const e=document.getElementById('ni-'+id);
+    if(!e) return;
+    const isActive=id===(NAVMAP[s]||s);
+    e.classList.toggle('on',isActive);
+    const dot=e.querySelector('.ndot');
+    if(dot) dot.style.display=isActive?'block':'none';
+  });
+  // init screen
+  const inits={home:initHome,cards:initCards,crypto:initCrypto,plans:initPlans,
+                profile:initProfile,transactions:initTX,send:initSend,deposit:initDep,fx:initFX};
+  if(inits[s]) inits[s]();
+}
+
+function openSub(id){document.getElementById(id).classList.add('on');}
+function closeSub(id){document.getElementById(id).classList.remove('on');}
+
+/* ── HELPERS ── */
+function txHTML(t){return`<div class="txrow"><div class="txico">${t.ico}</div><div style="flex:1;min-width:0;"><div class="txn">${t.name}</div><div class="txm">${t.date} · ${t.cat}</div></div><div class="txa" style="color:${t.pos?'var(--grn)':'var(--cream)'};">${t.amt>0?'+':''}${fE(t.amt)}</div></div>`;}
+
+function spk(pts,col,w,h){
+  const mn=Math.min(...pts),mx=Math.max(...pts),rng=mx-mn||1;
+  const st=w/(pts.length-1);
+  const ys=pts.map(v=>h-((v-mn)/rng)*(h-6)-3);
+  const ln=ys.map((y,i)=>`${i===0?'M':'L'} ${i*st} ${y}`).join(' ');
+  const ar=`${ln} L ${(pts.length-1)*st} ${h} L 0 ${h} Z`;
+  const gid='sg'+col.replace(/[^a-z0-9]/gi,'');
+  return`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity="0.3"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${ar}" fill="url(#${gid})"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function feeBox(rows){
+  return'<div class="fbox">'+rows.map(r=>r.div?'<div class="fdiv"></div>':`<div class="fr${r.tot?' tot':''}"><span class="fl">${r.l}</span><span class="fv" style="color:${r.c||'var(--w)'};">${r.v}</span></div>`).join('')+'</div>';
+}
+
+function showOk(color,title,main,s1,s2){
+  const i=document.getElementById('sucico');
+  i.style.background=color.startsWith('var')?`${color.slice(4,-1)}15`:color+'26';
+  i.style.border=`1.5px solid ${color}`;
+  i.textContent='✓';
+  document.getElementById('succont').innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--muted);margin-bottom:6px;">${title}</div><div style="font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:400;color:var(--w);margin-bottom:6px;">${main}</div><div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${s1}</div><div style="font-size:10px;color:var(--red);">${s2}</div>`;
+  nav('success');
+}
+
+/* ── BALANCE TOGGLE ── */
+function toggleBal(){balVis=!balVis;document.getElementById('bal').textContent=balVis?'48,320':'•••••';document.getElementById('eyebtn').textContent=balVis?'👁':'🙈';}
+
+/* ── HOME ── */
+function initHome(){document.getElementById('hometxs').innerHTML=TXS.slice(0,3).map(txHTML).join('');}
+
+/* ── CARDS ── */
+function initCards(){
+  const C=[{k:'freeze',i:'❄️',t:'Freeze'},{k:'online',i:'🌐',t:'Online'},{k:'alerts',i:'🔔',t:'Alerts'},{k:'secure',i:'🔒',t:'3D Secure'}];
+  document.getElementById('ctrls').innerHTML=C.map(c=>`<button onclick="togCtrl('${c.k}')" style="border-radius:15px;background:${cardCtrl[c.k]?'var(--gA)':'var(--surf)'};border:1px solid ${cardCtrl[c.k]?'var(--gB)':'var(--bdr)'};padding:12px 11px;display:flex;align-items:center;gap:9px;text-align:left;width:100%;"><div style="width:30px;height:30px;border-radius:9px;background:var(--gA);border:1px solid var(--gB);display:flex;align-items:center;justify-content:center;font-size:13px;">${c.i}</div><div><div style="font-size:10.5px;font-weight:500;color:var(--w);">${c.t}</div><div style="font-size:9px;color:${cardCtrl[c.k]?'var(--g1)':'var(--muted)'};">${cardCtrl[c.k]?(c.k==='freeze'?'Frozen':c.k==='online'?'Enabled':c.k==='alerts'?'Instant':'On'):(c.k==='freeze'?'Active':c.k==='online'?'Disabled':c.k==='alerts'?'Off':'Off')}</div></div></button>`).join('');
+  document.getElementById('cardtxs').innerHTML=TXS.slice(3,6).map(txHTML).join('');
+}
+function togCtrl(k){cardCtrl[k]=!cardCtrl[k];initCards();}
+function flipCard(){
+  cardFlipped=!cardFlipped;
+  document.getElementById('cfront').style.display=cardFlipped?'none':'block';
+  const b=document.getElementById('cback');
+  b.style.display=cardFlipped?'flex':'none';
+}
+
+/* ── CRYPTO ── */
+function initCrypto(){
+  const tot=CRYPTOS.reduce((s,c)=>s+c.price*c.hold,0);
+  document.getElementById('cptotal').textContent=Math.round(tot).toLocaleString('de-DE');
+  document.getElementById('calloc').innerHTML=CRYPTOS.map(c=>`<div style="flex:${c.price*c.hold};background:${c.color};"></div>`).join('');
+  document.getElementById('cleg').innerHTML=CRYPTOS.map(c=>`<div style="display:flex;align-items:center;gap:4px;"><div style="width:6px;height:6px;border-radius:50%;background:${c.color};"></div><span style="font-size:8.5px;color:var(--muted);">${c.sym}</span></div>`).join('');
+  document.getElementById('cplist').innerHTML=CRYPTOS.map(c=>`<button onclick="openCB('${c.id}')" style="display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:15px;background:var(--surf);border:1px solid var(--bdr);width:100%;text-align:left;margin-bottom:6px;"><div style="width:38px;height:38px;border-radius:12px;background:${c.color}18;border:1px solid ${c.color}28;display:flex;align-items:center;justify-content:center;color:${c.color};font-family:'Cinzel',serif;font-size:13px;flex-shrink:0;">${c.sym[0]}</div><div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:500;color:var(--w);">${c.name}</div><div style="font-size:9.5px;color:var(--muted);margin-top:1px;">${c.hold} ${c.sym}</div></div><svg viewBox="0 0 100 30" style="width:52px;height:22px;" preserveAspectRatio="none">${spk(c.spark,c.chg>=0?'#8ecf7e':'#cf7070',100,30)}</svg><div style="text-align:right;min-width:60px;"><div style="font-family:'Cormorant Garamond',serif;font-size:13px;font-weight:500;">${fE(c.price)}</div><div style="font-size:9.5px;color:${c.chg>=0?'var(--grn)':'var(--red)'};">${c.chg>=0?'▲':'▼'} ${Math.abs(c.chg)}%</div></div></button>`).join('');
+}
+function openCB(id){
+  selCrypto=CRYPTOS.find(c=>c.id===id);
+  document.getElementById('cbtitle').textContent=selCrypto.name;
+  document.getElementById('cbprice').textContent=`1 ${selCrypto.sym} = ${fE(selCrypto.price)}`;
+  document.getElementById('cbcurp').textContent=fE(selCrypto.price);
+  const ce=document.getElementById('cbchg');
+  ce.textContent=`${selCrypto.chg>=0?'▲':'▼'} ${Math.abs(selCrypto.chg)}%`;
+  ce.style.color=selCrypto.chg>=0?'var(--grn)':'var(--red)';
+  document.getElementById('cbspark').innerHTML=spk(selCrypto.spark,selCrypto.chg>=0?'#8ecf7e':'#cf7070',200,50);
+  document.getElementById('cbamt').value='';
+  document.getElementById('cbfee').style.display='none';
+  const btn=document.getElementById('cbbtn');
+  btn.disabled=true;btn.className='btn bg bw';btn.textContent='SELECT AMOUNT';
+  openSub('sub-cbuy');
+}
+function setCTab(t){
+  cTab=t;
+  document.getElementById('ctabbuy').style.cssText=t==='buy'?'flex:1;padding:9px;border-radius:10px;background:linear-gradient(135deg,#7a4e14,#c9a84c,#b08830);color:#1a0c00;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;':'flex:1;padding:9px;border-radius:10px;background:transparent;color:var(--soft);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;';
+  document.getElementById('ctabsel').style.cssText=t==='sell'?'flex:1;padding:9px;border-radius:10px;background:linear-gradient(135deg,#7a4e14,#c9a84c,#b08830);color:#1a0c00;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;':'flex:1;padding:9px;border-radius:10px;background:transparent;color:var(--soft);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;';
+  updCB();
+}
+function updCB(){
+  if(!selCrypto) return;
+  const n=parseFloat(document.getElementById('cbamt').value)||0;
+  const fee=n*0.015,net=n-fee;
+  const coins=(n/selCrypto.price).toFixed(6),nc=(net/selCrypto.price).toFixed(6);
+  document.getElementById('cbcoins').textContent=`≈ ${coins} ${selCrypto.sym}`;
+  const fb=document.getElementById('cbfee');
+  if(n>0){fb.style.display='block';fb.innerHTML=feeBox([{l:'You pay',v:fE(n)},{l:'Xantha fee (1.5%)',v:'-'+fE(fee),c:'var(--red)'},{div:true},{l:'You receive',v:`${nc} ${selCrypto.sym}`,c:'var(--grn)',tot:true}]);}
+  else fb.style.display='none';
+  const btn=document.getElementById('cbbtn');
+  btn.disabled=n<=0;btn.className=`btn ${n>0?'bp':'bg'} bw`;
+  btn.textContent=n>0?`${cTab.toUpperCase()} ${selCrypto.sym} FOR ${fE(n)}`:'SELECT AMOUNT';
+}
+function confCB(){
+  const n=parseFloat(document.getElementById('cbamt').value)||0;
+  const fee=n*0.015,nc=((n-fee)/selCrypto.price).toFixed(6);
+  closeSub('sub-cbuy');
+  showOk(selCrypto.color,cTab==='buy'?'Purchased!':'Sold!',`${nc} ${selCrypto.sym}`,`for ${fE(n)}`,`Xantha fee (1.5%): ${fE(fee)}`);
+}
+
+/* ── PLANS ── */
+function initPlans(){
+  document.getElementById('plancur').textContent='Current: '+PLANS.find(p=>p.id===curPlan).name;
+  document.getElementById('planlist').innerHTML=PLANS.map(p=>{
+    const isA=p.id===curPlan;
+    return`<div style="margin-bottom:12px;border-radius:20px;background:${isA?'linear-gradient(145deg,rgba(201,168,76,.08),rgba(201,168,76,.04))':'var(--surf)'};border:1.5px solid ${isA?p.color:'var(--bdr)'};overflow:hidden;position:relative;${isA?`box-shadow:0 8px 30px rgba(0,0,0,.5);`:''}">${isA?`<div style="position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,${p.color}55,transparent);"></div>`:''}${p.badge?`<div style="position:absolute;top:12px;right:14px;padding:2px 8px;border-radius:20px;background:${p.color}22;border:1px solid ${p.color}44;font-family:'Cinzel',serif;font-size:7px;letter-spacing:.12em;color:${p.color};">${p.badge}</div>`:''}
+    <div style="padding:16px 16px 12px;">
+      <div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:.2em;color:${isA?p.color:'var(--cream)'};">${p.name.toUpperCase()}</div>
+      <div style="display:flex;align-items:baseline;gap:4px;margin:4px 0 10px;">${p.price===0?`<span style="font-family:'Cormorant Garamond',serif;font-size:22px;">Free</span>`:`<span style="font-family:'Cormorant Garamond',serif;font-size:26px;">€${p.price.toFixed(2)}</span><span style="font-size:10px;color:var(--muted);">/mo</span>`}</div>
+      <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;">${Object.entries(p.fees).map(([k,v])=>`<div style="padding:2px 8px;border-radius:20px;background:${p.color}15;border:1px solid ${p.color}25;font-size:9px;color:${p.color};">${k.toUpperCase()} ${v}</div>`).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">${p.perks.map(pk=>`<div style="display:flex;align-items:center;gap:8px;"><span style="color:${isA?p.color:'var(--g1)'};font-size:10px;">·</span><span style="font-size:10.5px;color:${isA?'var(--w)':'var(--cream)'};">${pk}</span></div>`).join('')}</div>
+      ${isA?`<div style="padding:9px 14px;border-radius:12px;background:var(--gA);border:1px solid var(--gB);text-align:center;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;color:var(--g2);">✓ CURRENT PLAN</div>${p.card?`<button onclick="openCord()" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;background:linear-gradient(135deg,#7a4e14,#c9a84c,#b08830);border:none;color:#1a0c00;font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;">ORDER PHYSICAL CARD →</button>`:''}`:
+      `<button onclick="selPlan('${p.id}')" style="width:100%;padding:10px;border-radius:12px;background:${p.id==='private'?'linear-gradient(135deg,#7a4e14,#c9a84c,#b08830)':`${p.color}15`};border:1px solid ${p.color}33;color:${p.id==='private'?'#1a0c00':p.color};font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;">${p.id==='private'?'UPGRADE & ORDER CARD →':'SELECT PLAN →'}</button>`}
+    </div></div>`;
+  }).join('');
+}
+function selPlan(id){
+  curPlan=id;
+  const pl=PLANS.find(p=>p.id===id);
+  document.getElementById('plan-badge').textContent=pl.name.toUpperCase();
+  document.getElementById('profplanbdg').textContent=pl.name.toUpperCase();
+  initPlans();
+  if(pl.card) openCord();
+}
+
+/* ── CARD ORDER ── */
+const CDESIGNS=[
+  {id:'obsidian',name:'Obsidian',bg:'linear-gradient(145deg,#1c1508,#0d0a04,#181208)',ac:'#c9a84c'},
+  {id:'midnight',name:'Midnight',bg:'linear-gradient(145deg,#060820,#0a0e30,#060820)',ac:'#6ea0cf'},
+  {id:'forest',  name:'Forest',  bg:'linear-gradient(145deg,#060e06,#0a140a,#060e06)',ac:'#8ecf7e'},
+];
+function openCord(){cordStep=0;renderCord();openSub('sub-cord');}
+function cordBack(){if(cordStep===0)closeSub('sub-cord');else{cordStep--;renderCord();}}
+function renderCord(){
+  document.getElementById('cordsteplbl').textContent=`Step ${cordStep+1} of 3`;
+  document.getElementById('cordprog').innerHTML=['Address','Design','Confirm'].map((_,i)=>`<div class="sbar2${i<=cordStep?' on':''}"></div>`).join('');
+  const b=document.getElementById('cordbody');
+  if(cordStep===0){
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Delivery Address</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:16px;">Card posted via registered mail</div>`+
+    [{k:'line1',l:'Street & Number',ph:'123 Rue de Rivoli'},{k:'city',l:'City',ph:'Paris'},{k:'postcode',l:'Postcode',ph:'75001'},{k:'country',l:'Country',ph:'France'}].map(f=>`<div style="margin-bottom:10px;"><div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">${f.l}</div><input value="${cordAddr[f.k]}" onchange="cordAddr['${f.k}']=this.value" placeholder="${f.ph}" style="width:100%;background:var(--surf);border:1px solid var(--bdr);border-radius:11px;padding:11px 14px;color:var(--w);font-size:12px;outline:none;"/></div>`).join('')+
+    `<button onclick="cordStep++;renderCord();" class="btn bp bw" style="padding:14px;margin-top:6px;font-size:11px;letter-spacing:.06em;">Continue →</button>`;
+  } else if(cordStep===1){
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Choose Design</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:16px;">Select your card finish</div>`+
+    CDESIGNS.map(d=>`<button onclick="cordDesign='${d.id}';renderCord();" style="width:100%;margin-bottom:10px;background:none;border:none;text-align:left;"><div style="height:86px;border-radius:16px;background:${d.bg};border:1.5px solid ${cordDesign===d.id?d.ac:`${d.ac}33`};padding:14px 16px;position:relative;overflow:hidden;"><div style="position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,${d.ac}55,transparent);"></div><div style="display:flex;justify-content:space-between;"><span style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:.25em;color:${d.ac};">XANTHA</span>${cordDesign===d.id?`<span style="color:${d.ac};">✓</span>`:''}</div><div style="font-size:10px;letter-spacing:.18em;color:${d.ac}66;margin-top:10px;">•••• •••• •••• 9042</div></div><div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.16em;color:${cordDesign===d.id?'var(--g2)':'var(--muted)'};margin-top:5px;padding-left:4px;">${d.name.toUpperCase()}</div></button>`).join('')+
+    `<button onclick="cordStep++;renderCord();" class="btn bp bw" style="padding:14px;font-size:11px;letter-spacing:.06em;">Continue →</button>`;
+  } else {
+    const d=CDESIGNS.find(x=>x.id===cordDesign);
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Confirm Order</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:16px;">Review before we ship</div>
+    <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:16px;overflow:hidden;margin-bottom:14px;">${[['Plan','Xantha Private · €24.99/mo'],['Card design',d.name],['Delivery',`${cordAddr.line1||'—'}, ${cordAddr.city||'—'}`],['Est. arrival','5–10 business days'],['Delivery fee','Free']].map(([l,v],i,a)=>`<div style="display:flex;justify-content:space-between;padding:11px 14px;border-bottom:${i<a.length-1?'1px solid var(--bdr)':'none'};"><span style="font-size:10px;color:var(--muted);">${l}</span><span style="font-family:'Cormorant Garamond',serif;font-size:12px;">${v}</span></div>`).join('')}</div>
+    <div style="padding:10px 13px;border-radius:12px;background:var(--gA);border:1px solid var(--gB);margin-bottom:14px;font-size:10px;color:var(--cream);">🔒 Card issued via <b>Marqeta</b> on the Visa network. Works worldwide.</div>
+    <button onclick="cordDone()" class="btn bp bw" style="padding:14px;font-size:11px;letter-spacing:.06em;">PLACE ORDER →</button>`;
+  }
+}
+function cordDone(){closeSub('sub-cord');showOk('var(--g1)','Card Ordered!','Xantha Visa Card','Arrives in 5–10 business days','Shipped via Marqeta · Visa network');}
+
+/* ── PROFILE ── */
+function initProfile(){
+  const rows=[
+    {i:'🔐',t:'Two-Factor Auth', s:'SMS + Authenticator', tog:true, key:'twofa',val:true},
+    {i:'👆',t:'Biometrics',      s:'Face ID / Fingerprint',tog:true, key:'bio',  val:stog.bio},
+    {i:'🔔',t:'Notifications',   s:'Push & email',         tog:true, key:'notifs',val:stog.notifs},
+    {i:'🌙',t:'Dark Mode',       s:'Always on',            tog:true, key:'dark', val:stog.dark},
+    {i:'🏦',t:'Bank Details',    s:'IBAN · LT12 3456 7890',tog:false},
+    {i:'📋',t:'Statements',      s:'Monthly & annual',     tog:false},
+    {i:'🌐',t:'Language',        s:'English (EU)',          tog:false},
+  ];
+  document.getElementById('setlist').innerHTML=rows.map((r,i,a)=>`<div style="display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--surf);border-bottom:${i<a.length-1?'1px solid var(--bdr)':'none'};"><div style="width:30px;height:30px;border-radius:9px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:14px;">${r.i}</div><div style="flex:1;"><div style="font-size:11.5px;font-weight:500;color:var(--w);">${r.t}</div><div style="font-size:9.5px;color:var(--muted);margin-top:1px;">${r.s}</div></div>${r.tog?`<button onclick="togSet('${r.key}')" class="tog${r.val?' on':''}" id="tog-${r.key}"></button>`:`<span style="color:var(--muted);opacity:.4;">›</span>`}</div>`).join('');
+  // plan shortcut
+  const plan=PLANS.find(p=>p.id===curPlan);
+  const pb=document.createElement('div');
+  // already rendered above
+}
+function togSet(k){
+  if(!stog.hasOwnProperty(k)) return;
+  stog[k]=!stog[k];
+  const el=document.getElementById('tog-'+k);
+  if(el) el.classList.toggle('on',stog[k]);
+}
+
+/* ── KYC — FIX: renamed kycBack boolean → kycBackOk, function → kycGoBack ── */
+function openKYC(){kycStep=0;kycFrontOk=false;kycBackOk=false;kycFaceOk=false;renderKYC();openSub('sub-kyc');}
+
+/* FIX: function renamed to kycGoBack() — no longer clashes with kycBackOk variable */
+function kycGoBack(){if(kycStep===0)closeSub('sub-kyc');else{kycStep--;renderKYC();}}
+
+function renderKYC(){
+  if(kycIv){clearInterval(kycIv);kycIv=null;}
+  const sl=document.getElementById('kycsteplbl');
+  if(sl) sl.textContent=kycStep<4?`Step ${kycStep+1} of 4`:'Verifying…';
+  const pg=document.getElementById('kycprog');
+  if(pg) pg.innerHTML=kycStep<4?['Doc','Front','Back','Face'].map((_,i)=>`<div class="sbar2${i<=kycStep?' on':''}"></div>`).join(''):'';
+  const b=document.getElementById('kycbody');
+  if(!b) return;
+  const crn=`<div style="position:absolute;top:10px;left:10px;width:20px;height:20px;border-top:2px solid var(--g1);border-left:2px solid var(--g1);"></div><div style="position:absolute;top:10px;right:10px;width:20px;height:20px;border-top:2px solid var(--g1);border-right:2px solid var(--g1);"></div><div style="position:absolute;bottom:10px;left:10px;width:20px;height:20px;border-bottom:2px solid var(--g1);border-left:2px solid var(--g1);"></div><div style="position:absolute;bottom:10px;right:10px;width:20px;height:20px;border-bottom:2px solid var(--g1);border-right:2px solid var(--g1);"></div>`;
+  if(kycStep===0){
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Choose Document</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:16px;">Only National ID Card accepted.</div>
+    <button onclick="kycStep=1;renderKYC();" style="width:100%;display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:var(--gA);border:2px solid var(--gB);text-align:left;margin-bottom:8px;"><span style="font-size:22px;">🪪</span><div style="flex:1;"><div style="font-size:12px;font-weight:600;color:var(--w);">National ID Card</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">Front & back required</div></div><span style="color:var(--g2);">✓</span></button>
+    ${['🛂 Passport','🚗 Driver\'s License'].map(d=>`<div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:var(--surf);border:1px solid var(--bdr);opacity:.4;margin-bottom:8px;"><span style="font-size:22px;">${d.split(' ')[0]}</span><div><div style="font-size:12px;font-weight:600;color:var(--w);">${d.split(' ').slice(1).join(' ')}</div><div style="font-size:10px;color:var(--muted);">Coming soon</div></div></div>`).join('')}`;
+  } else if(kycStep===1){
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Front of ID</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:14px;">Place front of your ID in the frame</div>
+    <div onclick="kycFrontOk=true;renderKYC();" style="height:155px;border-radius:16px;background:var(--surf);border:2px dashed ${kycFrontOk?'var(--grn)':'var(--gB)'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;margin-bottom:14px;">${crn}${kycFrontOk?`<span style="font-size:32px;">✅</span><span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--grn);">Front uploaded</span>`:`<span style="font-size:28px;">📷</span><span style="font-size:10px;color:var(--muted);">Tap to capture</span>`}</div>
+    <button onclick="if(kycFrontOk){kycStep=2;renderKYC();}" class="btn${kycFrontOk?' bp':' bg'} bw" style="padding:13px;font-size:11px;">Continue →</button>`;
+  } else if(kycStep===2){
+    /* FIX: was kycBack=true (overwrote the function), now correctly sets kycBackOk=true */
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Back of ID</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:14px;">Flip and capture the back</div>
+    <div onclick="kycBackOk=true;renderKYC();" style="height:155px;border-radius:16px;background:var(--surf);border:2px dashed ${kycBackOk?'var(--grn)':'var(--gB)'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;margin-bottom:14px;">${crn}${kycBackOk?`<span style="font-size:32px;">✅</span><span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--grn);">Back uploaded</span>`:`<span style="font-size:28px;">📷</span><span style="font-size:10px;color:var(--muted);">Tap to capture</span>`}</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;"><div style="flex:1;background:rgba(142,207,126,.08);border:1px solid rgba(142,207,126,.2);border-radius:11px;padding:10px 12px;display:flex;gap:8px;align-items:center;"><span>✅</span><span style="font-size:10px;">Front ✓</span></div><div style="flex:1;background:${kycBackOk?'rgba(142,207,126,.08)':'var(--surf)'};border:1px solid ${kycBackOk?'rgba(142,207,126,.2)':'var(--bdr)'};border-radius:11px;padding:10px 12px;display:flex;gap:8px;align-items:center;"><span>${kycBackOk?'✅':'⏳'}</span><span style="font-size:10px;">Back ${kycBackOk?'✓':'pending'}</span></div></div>
+    <button onclick="if(kycBackOk){kycStep=3;renderKYC();}" class="btn${kycBackOk?' bp':' bg'} bw" style="padding:13px;font-size:11px;">Continue →</button>`;
+  } else if(kycStep===3){
+    b.innerHTML=`<div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Face Verification</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);margin-bottom:14px;">We'll match your face to your ID</div>
+    <div onclick="kycFaceOk=true;renderKYC();" style="height:175px;border-radius:16px;background:var(--surf);border:1px solid ${kycFaceOk?'var(--grn)':'var(--bdr)'};display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:14px;overflow:hidden;">${kycFaceOk?`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;"><span style="font-size:36px;">✅</span><span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--grn);">Face captured</span></div>`:`<svg width="110" height="140" viewBox="0 0 110 140"><ellipse cx="55" cy="70" rx="48" ry="62" fill="none" stroke="rgba(201,168,76,.25)" stroke-width="1.5" stroke-dasharray="8 5"/></svg><div style="position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px;"><span style="font-size:26px;">🤳</span><span style="font-size:10px;color:var(--muted);">Tap to capture selfie</span></div>`}</div>
+    ${['Remove glasses if possible','Look directly at camera','Neutral expression'].map(h=>`<div style="font-size:10.5px;color:var(--muted);padding:3px 0;display:flex;gap:8px;"><span style="color:var(--g1);">·</span>${h}</div>`).join('')}
+    <button onclick="if(kycFaceOk){kycStep=4;renderKYC();startKYCProc();}" class="btn${kycFaceOk?' bp':' bg'} bw" style="padding:13px;margin-top:14px;font-size:11px;letter-spacing:.06em;">Submit for Review →</button>`;
+  } else if(kycStep===4){
+    b.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:20px;"><div id="kycspin" style="width:60px;height:60px;border-radius:50%;border:2px solid var(--g1);border-top-color:transparent;animation:spin 1s linear infinite;"></div><div style="text-align:center;"><div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--cream);margin-bottom:4px;">Verifying…</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);">Please wait a moment</div></div><div style="width:100%;height:2px;border-radius:2px;background:var(--bdr);overflow:hidden;"><div id="kycpfill" style="height:100%;background:linear-gradient(90deg,var(--g0),var(--g2));width:0%;transition:width .1s linear;border-radius:2px;"></div></div>${['Scanning document data…','Matching face to ID…','Running compliance check…'].map(s=>`<div style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:13px;background:var(--surf);border:1px solid var(--bdr);"><div style="width:16px;height:16px;border-radius:50%;border:1.5px solid var(--g1);border-top-color:transparent;animation:spin .8s linear infinite;flex-shrink:0;"></div><span style="font-size:10.5px;color:var(--muted);">${s}</span></div>`).join('')}</div>`;
+  } else if(kycStep===5){
+    b.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:10px;"><div style="width:68px;height:68px;border-radius:50%;background:rgba(142,207,126,.1);border:1.5px solid var(--grn);display:flex;align-items:center;justify-content:center;font-size:32px;">✓</div><div style="text-align:center;"><div style="font-family:'Cinzel',serif;font-size:14px;letter-spacing:.2em;color:var(--g2);margin-bottom:6px;">VERIFIED</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;color:var(--muted);line-height:1.8;">Your identity is confirmed. Full account access unlocked.</div></div><button onclick="kycComplete()" class="btn bp bw" style="padding:14px;font-size:11px;letter-spacing:.06em;">ENTER XANTHA →</button></div>`;
+  }
+}
+function startKYCProc(){
+  kycProg=0;
+  kycIv=setInterval(()=>{
+    kycProg+=2;
+    const f=document.getElementById('kycpfill');
+    if(f) f.style.width=kycProg+'%';
+    if(kycProg>=100){clearInterval(kycIv);kycIv=null;kycStep=5;renderKYC();}
+  },50);
+}
+function kycComplete(){
+  kycDoneFlag=true;
+  closeSub('sub-kyc');
+  const b=document.getElementById('kycbdg');
+  b.textContent='VERIFIED';b.style.color='var(--grn)';b.style.borderColor='rgba(142,207,126,.25)';b.style.background='rgba(142,207,126,.1)';
+  document.getElementById('kycbanner').innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:rgba(142,207,126,.06);border:1px solid rgba(142,207,126,.2);"><span style="font-size:22px;">✅</span><div><div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.14em;color:var(--grn);">IDENTITY VERIFIED</div><div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--muted);">Full access unlocked</div></div></div>`;
+}
+
+/* ── TRANSACTIONS ── */
+function initTX(){
+  const cats=['All','Income','Travel','Dining','Shopping','Hotels','Transport'];
+  document.getElementById('txfilts').innerHTML=cats.map(c=>`<button onclick="setTF('${c}')" style="padding:4px 11px;border-radius:20px;font-size:9.5px;letter-spacing:.1em;background:${txFilt===c?'var(--gA)':'var(--surf)'};color:${txFilt===c?'var(--g2)':'var(--muted)'};border:1px solid ${txFilt===c?'var(--gB)':'var(--bdr)'};white-space:nowrap;flex-shrink:0;">${c}</button>`).join('');
+  const list=txFilt==='All'?TXS:TXS.filter(t=>t.cat===txFilt);
+  document.getElementById('txlist').innerHTML=list.map(txHTML).join('');
+}
+function setTF(f){txFilt=f;initTX();}
+
+/* ── SEND ── */
+function initSend(){
+  selContact=null;sendAmt='0';
+  document.getElementById('contacts').innerHTML=CONTACTS.map(c=>`<button onclick="selC(${c.id})" id="ct-${c.id}" style="display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;flex-shrink:0;"><div style="width:46px;height:46px;border-radius:50%;background:${c.color}18;border:1.5px solid ${c.color}33;display:flex;align-items:center;justify-content:center;color:${c.color};font-family:'Cinzel',serif;font-size:11px;letter-spacing:.06em;transition:all .2s;">${c.init}</div><span style="font-size:9px;color:var(--muted);white-space:nowrap;">${c.name.split(' ')[0]}</span></button>`).join('');
+  updSend();
+}
+function selC(id){
+  selContact=CONTACTS.find(c=>c.id===id);
+  CONTACTS.forEach(c=>{const e=document.getElementById('ct-'+c.id);if(e){const d=e.querySelector('div');if(d){d.style.border=`1.5px solid ${c.id===id?c.color:`${c.color}33`}`;d.style.boxShadow=c.id===id?`0 0 12px ${c.color}44`:'none';}}});
+  updSend();
+}
+function np(k){
+  if(k==='X'){sendAmt=sendAmt.length>1?sendAmt.slice(0,-1):'0';return;}
+  if(k==='.'&&sendAmt.includes('.'))return;
+  const p=sendAmt.split('.');if(p.length===2&&p[1].length>=2)return;
+  if(sendAmt.length>=8)return;
+  sendAmt=(sendAmt==='0'&&k!=='.')?k:sendAmt+k;
+  updSend();
+}
+function updSend(){
+  const n=parseFloat(sendAmt)||0;
+  document.getElementById('sendval').textContent=sendAmt;
+  document.getElementById('sendbox').style.borderColor=selContact?'var(--gB)':'var(--bdr)';
+  document.getElementById('sendtolbl').textContent=selContact?`To ${selContact.name}`:'';
+  const sf=document.getElementById('sendfee');
+  const fee=n*0.01,gets=n-fee;
+  if(n>0&&selContact){sf.style.display='block';sf.innerHTML=feeBox([{l:'You send',v:fE(n)},{l:'Receive fee (1%)',v:'-'+fE(fee),c:'var(--red)'},{div:true},{l:`${selContact.name.split(' ')[0]} gets`,v:fE(gets),c:'var(--grn)',tot:true}]);}
+  else sf.style.display='none';
+  const btn=document.getElementById('sendbtn');
+  const can=selContact&&n>0;
+  btn.disabled=!can;btn.className=`btn ${can?'bp':'bg'} bw`;
+  btn.textContent=can?`SEND ${fE(n)} → ${selContact.name.split(' ')[0].toUpperCase()}`:'SELECT RECIPIENT & AMOUNT';
+}
+function doSend(){
+  const n=parseFloat(sendAmt)||0,fee=n*0.01;
+  showOk('var(--grn)','Transfer Sent!',fE(n),`${selContact.name} receives ${fE(n-fee)}`,`Xantha fee: ${fE(fee)}`);
+}
+
+/* ── DEPOSIT ── */
+function initDep(){
+  depMethod='bank';
+  document.getElementById('depmethods').innerHTML=[{id:'bank',i:'🏦',t:'Bank Transfer',s:'SEPA / SWIFT'},{id:'card',i:'💳',t:'Debit / Credit Card',s:'Instant'},{id:'crypto',i:'₿',t:'Crypto',s:'BTC, ETH & more'}].map(m=>`<button onclick="setDM('${m.id}')" id="dm-${m.id}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:${m.id==='bank'?'var(--gA)':'var(--surf)'};border:1px solid ${m.id==='bank'?'var(--gB)':'var(--bdr)'};text-align:left;width:100%;"><span style="font-size:18px;">${m.i}</span><div style="flex:1;"><div style="font-size:12px;font-weight:500;color:var(--w);">${m.t}</div><div style="font-size:10px;color:var(--muted);">${m.s}</div></div><span id="dc-${m.id}" style="color:var(--g1);display:${m.id==='bank'?'block':'none'};">✓</span></button>`).join('');
+}
+function setDM(id){
+  depMethod=id;
+  ['bank','card','crypto'].forEach(m=>{const b=document.getElementById('dm-'+m),c=document.getElementById('dc-'+m);if(b){b.style.background=m===id?'var(--gA)':'var(--surf)';b.style.borderColor=m===id?'var(--gB)':'var(--bdr)';}if(c)c.style.display=m===id?'block':'none';});
+}
+function updDep(){
+  const n=parseFloat(document.getElementById('depamt').value)||0,fee=n*0.01,recv=n-fee;
+  const f=document.getElementById('depfee');
+  if(n>0){f.style.display='block';f.innerHTML=feeBox([{l:'Gross deposit',v:fE(n)},{l:'Xantha fee (1%)',v:'-'+fE(fee),c:'var(--red)'},{div:true},{l:'You receive',v:fE(recv),c:'var(--grn)',tot:true}]);}
+  else f.style.display='none';
+  const btn=document.getElementById('depbtn');
+  btn.disabled=n<=0;btn.className=`btn ${n>0?'bp':'bg'} bw`;
+  btn.textContent=n>0?`DEPOSIT ${fE(n)} →`:'ENTER AMOUNT';
+}
+function confDep(){
+  const n=parseFloat(document.getElementById('depamt').value)||0,fee=n*0.01;
+  showOk('var(--grn)','Deposit Received!',fE(n-fee),'credited to your account',`Xantha fee: ${fE(fee)}`);
+  document.getElementById('depamt').value='';document.getElementById('depfee').style.display='none';
+}
+
+/* ── FX ── */
+function initFX(){
+  const cur=['EUR','USD','GBP','CHF','JPY','AED'];
+  document.getElementById('fxfrom').innerHTML=cur.map(c=>`<button onclick="setFF('${c}')" style="padding:5px 12px;border-radius:20px;background:${fxFrom===c?'var(--gA)':'var(--surf)'};border:1px solid ${fxFrom===c?'var(--gB)':'var(--bdr)'};color:${fxFrom===c?'var(--g2)':'var(--muted)'};font-size:10px;">${c}</button>`).join('');
+  document.getElementById('fxto').innerHTML=cur.filter(c=>c!==fxFrom).map(c=>`<button onclick="setFT('${c}')" style="padding:5px 12px;border-radius:20px;background:${fxTo===c?'var(--gA)':'var(--surf)'};border:1px solid ${fxTo===c?'var(--gB)':'var(--bdr)'};color:${fxTo===c?'var(--g2)':'var(--muted)'};font-size:10px;">${c}</button>`).join('');
+  document.getElementById('fxfromlbl').textContent=`You pay (${fxFrom})`;
+}
+function setFF(c){fxFrom=c;if(fxTo===c)fxTo=['EUR','USD','GBP','CHF'].find(x=>x!==c);initFX();updFX();}
+function setFT(c){fxTo=c;updFX();initFX();}
+function updFX(){
+  const n=parseFloat(document.getElementById('fxamt').value)||0;
+  const raw=(n/FXR[fxFrom])*FXR[fxTo],fee=raw*0.01,recv=raw-fee;
+  const f=document.getElementById('fxfee');
+  if(n>0){f.style.display='block';f.innerHTML=feeBox([{l:'Rate',v:`1 ${fxFrom} = ${fN(FXR[fxTo]/FXR[fxFrom])} ${fxTo}`},{l:'Gross',v:`${fN(raw)} ${fxTo}`},{l:'Xantha fee (1%)',v:`-${fN(fee)} ${fxTo}`,c:'var(--red)'},{div:true},{l:'You receive',v:`${fN(recv)} ${fxTo}`,c:'var(--grn)',tot:true}]);}
+  else f.style.display='none';
+  const btn=document.getElementById('fxbtn');
+  btn.disabled=n<=0;btn.className=`btn ${n>0?'bp':'bg'} bw`;
+  btn.textContent=n>0?`EXCHANGE ${fN(n)} ${fxFrom} → ${fN(recv)} ${fxTo}`:'ENTER AMOUNT';
+}
+function confFX(){
+  const n=parseFloat(document.getElementById('fxamt').value)||0;
+  const raw=(n/FXR[fxFrom])*FXR[fxTo],fee=raw*0.01;
+  showOk('var(--g1)','Exchange Complete!',`${fN(n)} ${fxFrom}`,`→ ${fN(raw-fee)} ${fxTo}`,`Xantha fee (1%): ${fN(fee)} ${fxTo}`);
+  document.getElementById('fxamt').value='';document.getElementById('fxfee').style.display='none';
+}
+
+/* ── iOS INSTALL BANNER ── */
+(function(){
+  const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const sa=window.navigator.standalone;
+  if(iOS&&!sa) setTimeout(()=>{document.getElementById('ib').style.display='flex';},1500);
+})();
+
+/* ── BOOT ── */
+initHome();initCards();initCrypto();initPlans();initProfile();initTX();initSend();initDep();initFX();
+</script>
+</body>
+</html>
